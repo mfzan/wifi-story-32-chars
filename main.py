@@ -32,6 +32,8 @@ def validate(text):
         raise ValueError("entry is not text")
     if not text.strip():
         raise ValueError("entry is only whitespace")
+    if text != text.strip():
+        raise ValueError("entry must not start or end with whitespace")
     if len(text) > MAX_CHARS:
         raise ValueError(
             "entry is %d characters, over the %d limit" % (len(text), MAX_CHARS)
@@ -50,8 +52,12 @@ def main():
     os.makedirs("/output", exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(SSID)
-    # World-readable so the grader (another user) can collect it.
+    # World-readable so the grader (another user) can collect it,
+    # and prove it: mode must be exactly 0644, not just close.
     os.chmod(OUTPUT_PATH, 0o644)
+    mode = os.stat(OUTPUT_PATH).st_mode & 0o777
+    if mode != 0o644:
+        raise ValueError("entry file mode is %o, expected 644" % mode)
 
     with open(OUTPUT_PATH, "r", encoding="utf-8") as handle:
         written = handle.read()
